@@ -17,4 +17,6 @@ mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/assets/licenses
 cp "$work/build/qjs" app/src/main/jniLibs/arm64-v8a/libvicqjs.so
 "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" app/src/main/jniLibs/arm64-v8a/libvicqjs.so
 cp "$work/src/LICENSE" app/src/main/assets/licenses/QuickJS-NG.txt
+mkdir -p build/third-party-sources
+git -C "$work/src" archive --format=tar.gz --prefix=quickjs/ HEAD > "build/third-party-sources/quickjs-$revision.tar.gz"
 file app/src/main/jniLibs/arm64-v8a/libvicqjs.so

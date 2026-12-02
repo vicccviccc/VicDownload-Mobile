@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-revision=38b88335f99e76ed89ff3c93f877fdefce736c13
+revision=b591b1fc0f69af869a2462963b96ef8aeeb456b6
 ndk="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64"
 root="$PWD"
 work="$(mktemp -d)"
@@ -33,6 +33,7 @@ PKG_CONFIG_LIBDIR="$work/prefix/lib/pkgconfig" ./configure --target-os=android -
   --disable-doc --disable-debug --disable-network --disable-ffplay --disable-ffprobe --disable-avdevice \
   --disable-encoders --enable-encoder=libmp3lame --enable-libmp3lame \
   --disable-muxers --enable-muxer=mp3 --disable-protocols --enable-protocol=file
+cp ffbuild/config.log "$root/build/third-party-sources/ffmpeg-config.log"
 make -j2 ffmpeg
 "$ndk/bin/llvm-strip" ffmpeg
 cp ffmpeg "$root/app/src/main/jniLibs/arm64-v8a/libvicffmpeg.so"
