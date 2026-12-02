@@ -11,11 +11,12 @@ import java.util.concurrent.atomic.AtomicBoolean
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class Format(val id:String,val height:Int,val fps:Double,val size:Long) {
-    val label get() = height.toString()+"p"+if(fps>0) " · "+fps.toInt()+" FPS" else ""
+data class Format(val id:String,val height:Int,val fps:Double,val size:Long,val audioId:String="") {
+    val resolution get() = if(height>0) height.toString()+"p" else "Original"
+    val label get() = resolution+if(fps>0) " · "+fps.toInt()+" FPS" else ""
 }
 data class Preview(val title:String,val author:String,val duration:Int,val thumbnail:String,val formats:List<Format>)
-data class Progress(val bytes:Long=0,val total:Long=0,val speed:Double=0.0,val eta:Int=0)
+data class Progress(val bytes:Long=0,val total:Long=0,val speed:Double=0.0,val eta:Int=0,val stage:String="Baixando")
 data class Saved(val url:String,val title:String,val platform:String,val quality:String,val uri:String,val size:Long,val date:Long)
 fun platformOf(input:String):String? = runCatching {
     val u=URI(input.trim())
@@ -25,23 +26,30 @@ fun platformOf(input:String):String? = runCatching {
     when { match("youtube.com") || match("youtu.be")->"YouTube";match("tiktok.com")->"TikTok";match("instagram.com")->"Instagram";else->null }
 }.getOrNull()
 class DownloadListener(private val stopped:AtomicBoolean,private val report:(Progress)->Unit) {
+    private var current="Baixando"
     fun cancelled()=stopped.get()
-    fun progress(bytes:Long,total:Long,speed:Double,eta:Int)=report(Progress(bytes,total,speed,eta))
+    fun stage(value:String){current=value;report(Progress(stage=value))}
+    fun progress(bytes:Long,total:Long,speed:Double,eta:Int)=report(Progress(bytes,total,speed,eta,current))
 }
 class Engine(private val app:Application) {
     private fun module():com.chaquo.python.PyObject {
         synchronized(Python::class.java){if(!Python.isStarted()) Python.start(AndroidPlatform(app))}
-        return Python.getInstance().getModule("engine")
+        return Python.getInstance().getModule("engine").also { it.callAttr("configure",File(app.applicationInfo.nativeLibraryDir,"libvicqjs.so").absolutePath) }
     }
     fun preview(url:String):Preview {
         val j=JSONObject(module().callAttr("preview",url).toString());val a=j.getJSONArray("formats")
-        val formats=(0 until a.length()).map { i-> val x=a.getJSONObject(i);Format(x.getString("id"),x.getInt("height"),x.getDouble("fps"),x.getLong("size")) }.distinctBy{it.id}.sortedWith(compareByDescending<Format>{it.height}.thenByDescending{it.fps})
+        val formats=(0 until a.length()).map { i-> val x=a.getJSONObject(i);Format(x.getString("id"),x.getInt("height"),x.getDouble("fps"),x.getLong("size"),x.optString("audio_id")) }.distinctBy{it.id}.sortedWith(compareByDescending<Format>{it.height}.thenByDescending{it.fps})
         return Preview(j.getString("title"),j.getString("author"),j.getInt("duration"),j.getString("thumbnail"),formats)
     }
     fun download(url:String,p:Preview,f:Format,stopped:AtomicBoolean,report:(Progress)->Unit):Saved {
         val temp=File(app.cacheDir,"media-"+UUID.randomUUID()).apply{mkdirs()}
         try {
-            val result=File(module().callAttr("download",url,f.id,temp.absolutePath,DownloadListener(stopped,report)).toString())
+            val parts=JSONArray(module().callAttr("download",url,f.id,f.audioId,temp.absolutePath,DownloadListener(stopped,report)).toString())
+            val result=if(parts.length()==2){
+                report(Progress(stage="Unindo vídeo e áudio"))
+                File(temp,"merged.mp4").also{Muxer.merge(File(parts.getString(0)),File(parts.getString(1)),it,stopped)}
+            } else File(parts.getString(0))
+            report(Progress(stage="Salvando arquivo"))
             check(!stopped.get()){"Cancelado"}
             val name=p.title.replace(Regex("[^\\p{L}\\p{N} ._-]"),"_").trim().take(100).ifBlank{"video"}+".mp4"
             val resolver=app.contentResolver

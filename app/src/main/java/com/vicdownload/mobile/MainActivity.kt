@@ -115,7 +115,7 @@ class MainActivity:ComponentActivity(){
                                 val p=m.progress
                                 val ratio=if(p.total>0)(p.bytes.toDouble()/p.total).toFloat().coerceIn(0f,1f) else 0f
                                 Row(verticalAlignment=Alignment.CenterVertically){
-                                    Column(Modifier.weight(1f)){Label(when(m.status){"done"->"CONCLUÍDO";"cancelled"->"CANCELADO";else->"EM ANDAMENTO"},Accent,11);Label(when(m.status){"done"->"Arquivo salvo";"cancelled"->"Interrompido";else->"Baixando"},Ink,13,true)}
+                                    Column(Modifier.weight(1f)){Label(when(m.status){"done"->"CONCLUÍDO";"cancelled"->"CANCELADO";else->"EM ANDAMENTO"},Accent,11);Label(when(m.status){"done"->"Arquivo salvo";"cancelled"->"Interrompido";else->p.stage},Ink,13,true)}
                                     Label(if(m.status=="done")"100%" else if(p.total>0)(ratio*100).toInt().toString()+"%" else "—",Accent,32,true)
                                 }
                                 if(p.total>0||m.status=="done") LinearProgressIndicator(progress={if(m.status=="done")1f else ratio},modifier=Modifier.fillMaxWidth(),color=Accent,trackColor=Line)
@@ -162,11 +162,11 @@ class MainActivity:ComponentActivity(){
                                     Box(Modifier.weight(1f).height(40.dp).clickable{sheet="mp3"},contentAlignment=Alignment.Center){Label("MP3 · em breve",Muted,12)}
                                 }
                                 Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                                    Column(Modifier.weight(1f)){Label("Qualidade",Muted,12);Action(m.selected?.let{it.height.toString()+"p"}?:"Indisponível",Modifier.fillMaxWidth(),enabled=p.formats.isNotEmpty()){sheet="formats"}}
-                                    Column(Modifier.weight(1f)){Label("FPS",Muted,12);Action(m.selected?.let{if(it.fps>0)it.fps.toInt().toString()+" FPS" else "Original"}?:"Original",Modifier.fillMaxWidth(),enabled=p.formats.isNotEmpty()){sheet="formats"}}
+                                    Column(Modifier.weight(1f)){Label("Qualidade",Muted,12);Action(m.selected?.resolution?:"Indisponível",Modifier.fillMaxWidth(),enabled=p.formats.isNotEmpty()){sheet="quality-current"}}
+                                    Column(Modifier.weight(1f)){Label("FPS",Muted,12);Action(if(m.fpsChoice==0)"Automático" else m.fpsChoice.toString()+" FPS",Modifier.fillMaxWidth(),enabled=p.formats.isNotEmpty()){sheet="fps"}}
                                 }
                                 Panel{Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Glyph("folder",21,Accent);Column{Label("Salvar em",Muted,11);Label("Downloads / VicDownload",Ink,13,true)}}}
-                                Label("Somente formatos combinados disponíveis no original.",Muted,11)
+                                Label("As opções dependem do conteúdo original. Não aumentamos artificialmente a resolução ou FPS.",Muted,11)
                             }
                             if(m.message.isNotBlank())Label(m.message,if(m.status=="error")Red else Muted)
                         }
@@ -192,10 +192,10 @@ class MainActivity:ComponentActivity(){
                         Panel(Modifier.clickable{sheet="quality"}){Label("Qualidade de vídeo",Ink);Label(m.quality.toString()+"p",Muted,12)}
                         Label("APLICATIVO",Accent,12);Panel{Label("Preferências",Ink);Label("Tema escuro · compartilhamento pelo Android")}
                         Label("MOTOR DE DOWNLOAD",Accent,12)
-                        Panel{Label("yt-dlp · 2026.11.23",Ink);Label("Python integrado pelo Chaquopy. FFmpeg, MP3 e motor JavaScript ainda não integrados.")}
+                        Panel{Label("yt-dlp · 2026.11.23",Ink);Label("Python via Chaquopy, QuickJS e união de faixas MP4 nativa. MP3 ainda não disponível.")}
                     }
                     3->{
-                        Panel(color=Soft){Image(painterResource(R.drawable.ic_vicdownload),null,Modifier.size(64.dp));Heading("VicDownload Mobile");Label("Seu conteúdo. Onde você quiser.",Accent);Label("Versão 0.1.0 · Alpha")}
+                        Panel(color=Soft){Image(painterResource(R.drawable.ic_vicdownload),null,Modifier.size(64.dp));Heading("VicDownload Mobile");Label("Seu conteúdo. Onde você quiser.",Accent);Label("Versão 0.1.1 · Alpha")}
                         Label("Vídeos salvos com clareza e controle. Uma nova experiência Android, com a essência do VicDownload desktop.")
                         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf("YouTube","TikTok","Instagram").forEach{Chip(it)}}
                         Panel{Label("Simples por fora. Potente por dentro.",Ink,15,true);Label("Android: Kotlin + Jetpack Compose");Label("Motor experimental: Python + yt-dlp")}
@@ -215,9 +215,9 @@ class MainActivity:ComponentActivity(){
                     "done"->{Action("Abrir arquivo",Modifier.fillMaxWidth(),primary=true){m.saved?.let{open(it.uri,"video/mp4")}};Action("Novo download",Modifier.fillMaxWidth()){m.edit("")}}
                     "cancelled"->Action("Voltar",Modifier.fillMaxWidth(),primary=true){m.edit(m.url)}
                     "preview"->{}
-                    else->if(m.preview!=null&&m.selected!=null){
-                        Action("Download"+(m.selected?.size?.takeIf{it>0}?.let{" · ~"+(it/1048576)+" MB"}?:""),Modifier.fillMaxWidth(),primary=true){m.start()}
-                        Action("Cancelar",Modifier.fillMaxWidth()){m.edit("")}
+                    else->if(m.preview!=null){
+                        Action("Download"+(m.selected?.size?.takeIf{it>0}?.let{" · ~"+(it/1048576)+" MB"}?:""),Modifier.fillMaxWidth(),primary=true,enabled=m.selected!=null){m.start()}
+                        if(m.selected==null)Action("Analisar novamente",Modifier.fillMaxWidth()){m.inspect()} else Action("Cancelar",Modifier.fillMaxWidth()){m.edit("")}
                     }else Action("Analisar link",Modifier.fillMaxWidth(),primary=true,enabled=m.url.isNotBlank()){m.inspect()}
                 }
                 if(m.tab==1&&m.history.isNotEmpty())Action("Limpar histórico",Modifier.fillMaxWidth()){clear=true}
@@ -230,7 +230,8 @@ class MainActivity:ComponentActivity(){
             when(sheet){
                 "import"->{Heading("Importar link");Label("No YouTube, TikTok ou Instagram, toque em Compartilhar e escolha VicDownload. Também é possível colar um link aqui.")}
                 "mp3"->{Heading("MP3");Label("A conversão de áudio depende da integração do FFmpeg no Android. Não está disponível nesta versão.")}
-                "formats"->{Heading("Qualidade e FPS");Label("Formatos MP4 combinados disponíveis no conteúdo.");m.preview?.formats?.forEach{f->Action(f.label,Modifier.fillMaxWidth(),primary=m.selected==f){m.selected=f;sheet=""}}}
+                "quality-current"->{Heading("Qualidade do vídeo");Label("Resoluções disponíveis no conteúdo.");m.preview?.formats?.map{it.height}?.distinct()?.forEach{q->Action(if(q>0)q.toString()+"p" else "Original",Modifier.fillMaxWidth(),primary=m.selected?.height==q){m.chooseQuality(q);sheet=""}}}
+                "fps"->{Heading("Quadros por segundo");Label("Disponível conforme a resolução selecionada.");val fs=m.preview?.formats.orEmpty().filter{it.height==m.selected?.height};listOf(0,30,60).forEach{n->Action(if(n==0)"Automático" else n.toString()+" FPS",Modifier.fillMaxWidth(),primary=m.fpsChoice==n,enabled=fs.any{m.fpsMatches(it,n)}){m.chooseFps(n);sheet=""}}}
                 "quality"->{Heading("Qualidade padrão");listOf(2160,1440,1080,720,480,360).forEach{q->Action(q.toString()+"p",Modifier.fillMaxWidth(),primary=m.quality==q){m.setDefault(q);sheet=""}}}
             }
             Action("Fechar",Modifier.fillMaxWidth()){sheet=""}

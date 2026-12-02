@@ -11,10 +11,11 @@ android {
         applicationId = "com.vicdownload.mobile"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-alpha"
+        versionCode = 2
+        versionName = "0.1.1-alpha"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
+    packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += "**/libvicqjs.so" } }
     buildFeatures { compose = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
@@ -22,7 +23,7 @@ android {
 chaquopy {
     defaultConfig {
         version = "3.11"
-        pip { install("yt-dlp==2026.11.23") }
+        pip { install("yt-dlp==2026.11.23"); install("yt-dlp-ejs==0.8.0") }
         pyc { src = false; pip = false }
     }
 }

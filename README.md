@@ -7,7 +7,7 @@ Aplicativo Android nativo inspirado no projeto desktop e no Figma.
 ## Alpha de desenvolvimento
 Android 10+ ARM64, Kotlin + Jetpack Compose, Python via Chaquopy e yt-dlp. Primeira etapa: prévia, MP4 combinado, histórico local, progresso, cancelamento e compartilhamento de links de YouTube, TikTok e Instagram. Salva em Downloads/VicDownload. Sem servidor próprio.
 
-Ainda não inclui FFmpeg, MP3, motor JavaScript, muxagem, serviço de segundo plano ou escolha de pasta. Mantenha o app aberto. YouTube pode não funcionar sem JS; 4K e 60 FPS dependem dos formatos disponíveis. Nenhuma garantia de compatibilidade das plataformas antes do teste em aparelho real.
+Versão 0.1.1: links curtos TikTok, seleção de qualidade/FPS por formatos disponíveis, união nativa de vídeo MP4 H.264/H.265 e áudio AAC, QuickJS-NG + EJS para YouTube em teste. Ainda não inclui FFmpeg, MP3, serviço de segundo plano ou escolha de pasta. Mantenha o app aberto. Qualidade e FPS variam conforme o conteúdo. Nenhuma garantia de compatibilidade antes de testar em aparelho real.
 
 ## Compilar
 JDK 17, Android SDK 35, Gradle 8.9, Python 3.11. Use gradle :app:assembleDebug ou GitHub Actions.
