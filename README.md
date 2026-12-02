@@ -8,6 +8,11 @@
   <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-0.2.1--alpha-7C5CFC">
 </p>
 
+<p align="center">
+  <a href="https://github.com/vicccviccc/VicDownload-Mobile/releases/download/v0.2.1-alpha/VicDownload-Mobile-0.2.1-alpha-arm64.apk"><img alt="Baixar APK" src="https://img.shields.io/badge/BAIXAR_APK-Android-7C5CFC?style=for-the-badge&amp;logo=android&amp;logoColor=white" height="44"></a>
+</p>
+<p align="center"><sub>Versão 0.2.1 Alpha · Android 10+ · ARM64</sub></p>
+
 ## Funcionalidades
 - Prévia com título, autor e miniatura.
 - MP4 com seleção de resolução e FPS disponíveis no original.
@@ -18,7 +23,7 @@
 - Consulta manual de atualização do motor.
 
 ## Instalação
-Requer Android 10 ou superior e processador ARM64. A primeira distribuição assinada está em preparação. Consulte [Releases](https://github.com/vicccviccc/VicDownload-Mobile/releases) quando publicada. Não instale APKs de procedência desconhecida nem desative o Play Protect. As versões Alpha de teste têm assinatura de depuração; migrar para a primeira assinatura oficial poderá exigir desinstalar a versão de teste (o histórico local será perdido).
+Requer Android 10 ou superior e processador ARM64. [Baixe o APK diretamente](https://github.com/vicccviccc/VicDownload-Mobile/releases/download/v0.2.1-alpha/VicDownload-Mobile-0.2.1-alpha-arm64.apk) e abra o arquivo no Android para instalar. Se solicitado, autorize a instalação pela origem utilizada (por exemplo, o navegador). O APK atual é uma versão Alpha com assinatura de depuração. Consulte [Releases](https://github.com/vicccviccc/VicDownload-Mobile/releases) para obter os checksums, avisos de licença e fontes correspondentes. Não instale APKs de procedência desconhecida nem desative o Play Protect. As versões Alpha de teste têm assinatura de depuração; migrar para a primeira assinatura oficial poderá exigir desinstalar a versão de teste (o histórico local será perdido).
 
 ## Privacidade
 Sem login, anúncios, telemetria própria ou servidor intermediário. Os links são processados localmente; o aplicativo acessa as plataformas, CDNs e miniaturas necessárias para obter o conteúdo e, se solicitado, consulta a API pública do GitHub para verificar o motor. Histórico, preferências e acesso à pasta escolhida ficam no dispositivo. Consulte [PRIVACY.md](PRIVACY.md).
