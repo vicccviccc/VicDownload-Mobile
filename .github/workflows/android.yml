@@ -62,6 +62,7 @@ jobs:
           cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned/VicDownload-Mobile-0.2.1-alpha-arm64-unsigned.apk
           python scripts/audit-apk.py unsigned/VicDownload-Mobile-0.2.1-alpha-arm64-unsigned.apk > unsigned/native-and-python-inventory.txt
           cp -r dist/licenses dist/THIRD_PARTY_NOTICES.md dist/LICENSE unsigned/
+          cp scripts/assinar-apk.ps1 RELEASE.md PRIVACY.md SECURITY.md unsigned/
           cd unsigned && sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:

@@ -1,0 +1,9 @@
+OpenSSL-3.5.9.txt — https://github.com/openssl/openssl/blob/openssl-3.5.9/LICENSE.txt
+AndroidX.txt — https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt
+Kotlin-2.0.21.txt — https://github.com/JetBrains/kotlin/blob/v2.0.21/license/LICENSE.txt
+Kotlin-1.9.0.txt — https://github.com/JetBrains/kotlin/blob/v1.9.0/license/LICENSE.txt
+Kotlin-coroutines-1.9.0.txt — https://github.com/Kotlin/kotlinx.coroutines/blob/1.9.0/LICENSE.txt
+Coil-2.7.0.txt — https://github.com/coil-kt/coil/blob/2.7.0/LICENSE.txt
+AndroidSVG-1.4.txt — https://github.com/BigBadaboom/androidsvg/blob/Release_1.4/LICENSE
+Accompanist-0.32.0.txt — https://github.com/google/accompanist/blob/v0.32.0/LICENSE
+JetBrains-annotations-23.0.0.txt — https://github.com/JetBrains/java-annotations/blob/23.0.0/LICENSE.txt
