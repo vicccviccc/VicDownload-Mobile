@@ -1,6 +1,6 @@
 <p align="center"><img src="app/src/main/assets/icons/logo.svg" width="140" alt="VicDownload"></p>
 <h1 align="center">VicDownload Mobile</h1>
-<p align="center">Seu conteúdo. No seu ritmo.</p>
+<p align="center">Downloader Android para YouTube, TikTok e Instagram.</p>
 
 Aplicativo Android nativo inspirado no projeto desktop e no Figma.
 

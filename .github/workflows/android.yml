@@ -42,9 +42,9 @@ jobs:
       - name: Gerar checksum
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/VicDownload-Mobile-0.1.1-alpha-arm64.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/VicDownload-Mobile-0.1.2-alpha-arm64.apk
           cd dist
-          sha256sum VicDownload-Mobile-0.1.1-alpha-arm64.apk > SHA256SUMS.txt
+          sha256sum VicDownload-Mobile-0.1.2-alpha-arm64.apk > SHA256SUMS.txt
           cp ../THIRD_PARTY_NOTICES.md ../LICENSE .
       - uses: actions/upload-artifact@v4
         with:

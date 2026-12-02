@@ -109,7 +109,7 @@ class MainActivity:ComponentActivity(){
                 when(m.tab){
                     0->{
                         if(m.status in listOf("download","done","cancelled")){
-                            Heading(when(m.status){"done"->"Tudo salvo.";"cancelled"->"Download cancelado.";else->"Quase no seu bolso."})
+                            Heading(when(m.status){"done"->"Download concluído";"cancelled"->"Download cancelado";else->"Download em andamento"})
                             m.preview?.let{p->Panel{Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Thumb(p.thumbnail,Modifier.size(88.dp,64.dp));Column{Label(p.title,Ink,15,true);Label((platformOf(m.url)?:"")+" · MP4 · "+(m.selected?.label?:""))}}}}
                             Panel{
                                 val p=m.progress
@@ -129,8 +129,7 @@ class MainActivity:ComponentActivity(){
                             if(m.status=="download")Label("Mantenha o aplicativo aberto nesta versão de teste.")
                             if(m.message.isNotBlank())Label(m.message)
                         }else{
-                            Heading(if(m.preview!=null)"Pronto para salvar." else "Seu conteúdo.\nNo seu ritmo.")
-                            if(m.preview==null)Label("Vídeos e áudios que vão com você.")
+                            Heading(if(m.preview!=null)"Opções de download" else "Novo download")
                             Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
                                 Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.weight(1f)){Label("Link do conteúdo",Muted,12)};platformOf(m.url)?.let{Chip(it)}}
                                 OutlinedTextField(value=m.url,onValueChange=m::edit,enabled=!m.busy,modifier=Modifier.fillMaxWidth(),singleLine=true,leadingIcon={Glyph("link",20)},placeholder={Label("Cole um link para começar")},shape=RoundedCornerShape(10.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Accent,unfocusedBorderColor=Line,focusedContainerColor=Field,unfocusedContainerColor=Field))
@@ -143,8 +142,8 @@ class MainActivity:ComponentActivity(){
                             val p=m.preview
                             if(p==null&&m.status!="preview"){
                                 Panel{Box(Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)).background(Soft),contentAlignment=Alignment.Center){Glyph("download",32,Accent)}
-                                    Label("Um link. Muitas possibilidades.",Ink,18,true)
-                                    Label("Cole um endereço ou compartilhe direto de outro aplicativo.")
+                                    Label("Plataformas suportadas",Ink,18,true)
+                                    Label("Cole ou compartilhe o link de um vídeo.")
                                     Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("YouTube","TikTok","Instagram").forEach{Chip(it)}}
                                 }
                                 Label("Somente conteúdos próprios ou com permissão para baixar.",Muted,12)
@@ -172,8 +171,8 @@ class MainActivity:ComponentActivity(){
                         }
                     }
                     1->{
-                        Heading("Seu acervo, sempre perto.");Label("Seu histórico de conteúdo offline")
-                        if(m.history.isEmpty())Panel{Glyph("history",32,Accent);Label("Nenhum download ainda.",Ink,18,true);Label("Seus arquivos aparecerão aqui.")}
+                        Heading("Downloads anteriores")
+                        if(m.history.isEmpty())Panel{Glyph("history",32,Accent);Label("Nenhum download registrado",Ink,18,true)}
                         m.history.forEach{x->Panel{
                             Label(x.title,Ink,15,true);Label(x.platform+" · MP4 · "+x.quality+" · "+(x.size/1048576)+" MB",Muted,11)
                             Row{Box(Modifier.weight(1f)){Label(DateFormat.getDateTimeInstance().format(Date(x.date)),Muted,11)};Label("✓ Concluído",Green,11)}
@@ -185,7 +184,7 @@ class MainActivity:ComponentActivity(){
                         }}
                     }
                     2->{
-                        Heading("Do seu jeito.");Label("Suas escolhas, nos próximos downloads.")
+                        Heading("Preferências de download")
                         Label("DOWNLOADS",Accent,12)
                         Panel{Label("Pasta padrão",Ink);Label("Downloads / VicDownload",Muted,12)}
                         Panel{Label("Formato padrão",Ink);Label("MP4",Muted,12)}
@@ -195,10 +194,10 @@ class MainActivity:ComponentActivity(){
                         Panel{Label("yt-dlp · 2026.11.23",Ink);Label("Python via Chaquopy, QuickJS e união de faixas MP4 nativa. MP3 ainda não disponível.")}
                     }
                     3->{
-                        Panel(color=Soft){Image(painterResource(R.drawable.ic_vicdownload),null,Modifier.size(64.dp));Heading("VicDownload Mobile");Label("Seu conteúdo. Onde você quiser.",Accent);Label("Versão 0.1.1 · Alpha")}
-                        Label("Vídeos salvos com clareza e controle. Uma nova experiência Android, com a essência do VicDownload desktop.")
+                        Panel(color=Soft){Image(painterResource(R.drawable.ic_vicdownload),null,Modifier.size(64.dp));Heading("VicDownload Mobile");Label("Versão 0.1.2 · Alpha")}
+                        Label("Aplicativo para baixar vídeos do YouTube, TikTok e Instagram.")
                         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf("YouTube","TikTok","Instagram").forEach{Chip(it)}}
-                        Panel{Label("Simples por fora. Potente por dentro.",Ink,15,true);Label("Android: Kotlin + Jetpack Compose");Label("Motor experimental: Python + yt-dlp")}
+                        Panel{Label("Tecnologias",Ink,15,true);Label("Android: Kotlin + Jetpack Compose");Label("Motor experimental: Python + yt-dlp")}
                         Label("CRÉDITOS",Accent,12);Label("Desenvolvido por Victor · VicDownload")
                         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
                             Action("Repositório",Modifier.weight(1f)){open("https://github.com/vicccviccc/VicDownload-Mobile")}
