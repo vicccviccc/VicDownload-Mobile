@@ -23,3 +23,9 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(engine.choices({"formats":[c]})[0]["height"],720)
     def test_invalid_url(self):
         with self.assertRaises(ValueError):engine.validate("https://youtube.com.invalid/a")
+
+    def test_audio_choices(self):
+        combined=dict(format_id="18",ext="mp4",protocol="https",vcodec="avc1",acodec="aac",abr=96)
+        audio=dict(format_id="251",ext="webm",protocol="https",vcodec="none",acodec="opus",abr=128)
+        self.assertEqual(engine.audio_choices({"formats":[combined,audio]})[0]["id"],"251")
+        self.assertEqual(engine.audio_choices({"formats":[dict(audio,has_drm=True)]}),[])

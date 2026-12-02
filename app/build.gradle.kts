@@ -11,11 +11,11 @@ android {
         applicationId = "com.vicdownload.mobile"
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.1.2-alpha"
+        versionCode = 4
+        versionName = "0.2.0-alpha"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
-    packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += "**/libvicqjs.so" } }
+    packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += setOf("**/libvicqjs.so","**/libvicffmpeg.so") } }
     buildFeatures { compose = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }

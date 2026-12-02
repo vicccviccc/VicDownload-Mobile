@@ -7,6 +7,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -86,6 +88,18 @@ class MainActivity:ComponentActivity(){
     val ctx=LocalContext.current
     var sheet by remember{mutableStateOf("")}
     var clear by remember{mutableStateOf(false)}
+    val folderPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()){uri->
+        if(uri!=null)runCatching{
+            ctx.contentResolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            m.chooseFolder(uri.toString())
+        }.onFailure{android.widget.Toast.makeText(ctx,"Não foi possível acessar a pasta",android.widget.Toast.LENGTH_SHORT).show()}
+    }
+    val notifications=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){m.start()}
+    fun startDownload(){
+        if(android.os.Build.VERSION.SDK_INT>=33 && ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+            notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        else m.start()
+    }
     LaunchedEffect(shared){if(shared.isNotBlank()){m.importLink(shared);consume()}}
     val names=listOf("Novo","Histórico","Ajustes","Sobre")
     val icons=listOf("plus","history","settings","info")
@@ -110,7 +124,7 @@ class MainActivity:ComponentActivity(){
                     0->{
                         if(m.status in listOf("download","done","cancelled")){
                             Heading(when(m.status){"done"->"Download concluído";"cancelled"->"Download cancelado";else->"Download em andamento"})
-                            m.preview?.let{p->Panel{Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Thumb(p.thumbnail,Modifier.size(88.dp,64.dp));Column{Label(p.title,Ink,15,true);Label((platformOf(m.url)?:"")+" · MP4 · "+(m.selected?.label?:""))}}}}
+                            m.preview?.let{p->Panel{Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Thumb(p.thumbnail,Modifier.size(88.dp,64.dp));Column{Label(p.title,Ink,15,true);Label((platformOf(m.url)?:"")+" · "+m.mode+" · "+(if(m.mode=="MP3")m.bitrate.toString()+" kbps" else m.selected?.label?:""))}}}}
                             Panel{
                                 val p=m.progress
                                 val ratio=if(p.total>0)(p.bytes.toDouble()/p.total).toFloat().coerceIn(0f,1f) else 0f
@@ -126,7 +140,7 @@ class MainActivity:ComponentActivity(){
                                     Column{Label(p.eta.toString()+" s",Ink);Label("Restante",Muted,11)}
                                 }
                             }
-                            if(m.status=="download")Label("Mantenha o aplicativo aberto nesta versão de teste.")
+                            if(m.status=="download")Label("O download continua em segundo plano.")
                             if(m.message.isNotBlank())Label(m.message)
                         }else{
                             Heading(if(m.preview!=null)"Opções de download" else "Novo download")
@@ -155,16 +169,19 @@ class MainActivity:ComponentActivity(){
                                         Label(p.title,Ink,15,true);Label(p.author+" · "+(p.duration/60)+":"+(p.duration%60).toString().padStart(2,'0')+" · "+platformOf(m.url),Muted,12)
                                     }
                                 }
-                                Row{Box(Modifier.weight(1f)){Label("Salvar como",Muted,12)};Label("Vídeo + áudio",Accent,12)}
+                                Row{Box(Modifier.weight(1f)){Label("Salvar como",Muted,12)};Label(if(m.mode=="MP3")"Somente áudio" else "Vídeo + áudio",Accent,12)}
                                 Row(Modifier.fillMaxWidth().background(Field,RoundedCornerShape(8.dp)).padding(4.dp)){
-                                    Box(Modifier.weight(1f).height(40.dp).background(Soft,RoundedCornerShape(6.dp)),contentAlignment=Alignment.Center){Label("MP4",Accent,13,true)}
-                                    Box(Modifier.weight(1f).height(40.dp).clickable{sheet="mp3"},contentAlignment=Alignment.Center){Label("MP3 · em breve",Muted,12)}
+                                    Box(Modifier.weight(1f).height(48.dp).background(if(m.mode=="MP4")Soft else Field,RoundedCornerShape(6.dp)).clickable{m.selectMode("MP4")},contentAlignment=Alignment.Center){Label("MP4",if(m.mode=="MP4")Accent else Muted,13,true)}
+                                    Box(Modifier.weight(1f).height(48.dp).background(if(m.mode=="MP3")Soft else Field,RoundedCornerShape(6.dp)).clickable{m.selectMode("MP3")},contentAlignment=Alignment.Center){Label("MP3",if(m.mode=="MP3")Accent else Muted,13,true)}
                                 }
-                                Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                                if(m.mode=="MP3"){
+                                    Label("Qualidade do áudio",Muted,12);Action(m.bitrate.toString()+" kbps",Modifier.fillMaxWidth()){sheet="audio"}
+                                    if(p.audio==null)Label("Áudio indisponível para este conteúdo.",Red)
+                                }else Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
                                     Column(Modifier.weight(1f)){Label("Qualidade",Muted,12);Action(m.selected?.resolution?:"Indisponível",Modifier.fillMaxWidth(),enabled=p.formats.isNotEmpty()){sheet="quality-current"}}
                                     Column(Modifier.weight(1f)){Label("FPS",Muted,12);Action(if(m.fpsChoice==0)"Automático" else m.fpsChoice.toString()+" FPS",Modifier.fillMaxWidth(),enabled=p.formats.isNotEmpty()){sheet="fps"}}
                                 }
-                                Panel{Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Glyph("folder",21,Accent);Column{Label("Salvar em",Muted,11);Label("Downloads / VicDownload",Ink,13,true)}}}
+                                Panel(Modifier.clickable{sheet="folder"}){Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Glyph("folder",21,Accent);Column(Modifier.weight(1f)){Label("Salvar em",Muted,11);Label(m.destination,Ink,13,true)};Glyph("chevron",18)}}
                                 Label("As opções dependem do conteúdo original. Não aumentamos artificialmente a resolução ou FPS.",Muted,11)
                             }
                             if(m.message.isNotBlank())Label(m.message,if(m.status=="error")Red else Muted)
@@ -172,13 +189,14 @@ class MainActivity:ComponentActivity(){
                     }
                     1->{
                         Heading("Downloads anteriores")
+                        OutlinedTextField(value=m.filter,onValueChange={m.filter=it},modifier=Modifier.fillMaxWidth(),singleLine=true,placeholder={Label("Buscar no histórico")})
                         if(m.history.isEmpty())Panel{Glyph("history",32,Accent);Label("Nenhum download registrado",Ink,18,true)}
-                        m.history.forEach{x->Panel{
-                            Label(x.title,Ink,15,true);Label(x.platform+" · MP4 · "+x.quality+" · "+(x.size/1048576)+" MB",Muted,11)
+                        m.history.filter{m.filter.isBlank() || (it.title+" "+it.platform+" "+it.format).contains(m.filter,true)}.forEach{x->Panel{
+                            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Thumb(x.thumbnail,Modifier.size(64.dp));Column(Modifier.weight(1f)){Label(x.title,Ink,15,true);Label(x.platform+" · "+x.format+" · "+x.quality+" · "+(x.size/1048576)+" MB",Muted,11)}}
                             Row{Box(Modifier.weight(1f)){Label(DateFormat.getDateTimeInstance().format(Date(x.date)),Muted,11)};Label("✓ Concluído",Green,11)}
                             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                                Action("Reusar",Modifier.weight(1f),enabled=!m.busy){m.importLink(x.url)}
-                                Action("Abrir",Modifier.weight(1f)){open(x.uri,"video/mp4")}
+                                Action("Reusar",Modifier.weight(1f),enabled=!m.busy){m.importLink(x.url);m.selectMode(x.format);m.inspect()}
+                                Action("Abrir",Modifier.weight(1f)){open(x.uri,if(x.format=="MP3")"audio/mpeg" else "video/mp4")}
                                 Action("Remover",Modifier.weight(1f)){m.remove(x)}
                             }
                         }}
@@ -186,16 +204,17 @@ class MainActivity:ComponentActivity(){
                     2->{
                         Heading("Preferências de download")
                         Label("DOWNLOADS",Accent,12)
-                        Panel{Label("Pasta padrão",Ink);Label("Downloads / VicDownload",Muted,12)}
-                        Panel{Label("Formato padrão",Ink);Label("MP4",Muted,12)}
+                        Panel(Modifier.clickable{sheet="folder"}){Label("Pasta padrão",Ink);Label(m.destination,Muted,12)}
+                        Panel(Modifier.clickable{sheet="default-format"}){Label("Formato",Ink);Label(m.mode,Muted,12)}
+                        Panel(Modifier.clickable{sheet="default-audio"}){Label("Qualidade de áudio",Ink);Label(m.bitrate.toString()+" kbps",Muted,12)}
                         Panel(Modifier.clickable{sheet="quality"}){Label("Qualidade de vídeo",Ink);Label(m.quality.toString()+"p",Muted,12)}
                         Label("APLICATIVO",Accent,12);Panel{Label("Preferências",Ink);Label("Tema escuro · compartilhamento pelo Android")}
                         Label("MOTOR DE DOWNLOAD",Accent,12)
-                        Panel{Label("yt-dlp · 2026.11.23",Ink);Label("Python via Chaquopy, QuickJS e união de faixas MP4 nativa. MP3 ainda não disponível.")}
+                        Panel{Label("yt-dlp · 2026.11.23",Ink);Label("QuickJS · FFmpeg · LAME");Action("Verificar atualização",Modifier.fillMaxWidth(),enabled=!m.checkingEngine){m.checkEngine()};if(m.engineCheck.isNotBlank())Label(m.engineCheck);Action("Versões do aplicativo",Modifier.fillMaxWidth()){open("https://github.com/vicccviccc/VicDownload-Mobile/releases")}}
                     }
                     3->{
-                        Panel(color=Soft){Image(painterResource(R.drawable.ic_vicdownload),null,Modifier.size(64.dp));Heading("VicDownload Mobile");Label("Versão 0.1.2 · Alpha")}
-                        Label("Aplicativo para baixar vídeos do YouTube, TikTok e Instagram.")
+                        Panel(color=Soft){Image(painterResource(R.drawable.ic_vicdownload),null,Modifier.size(64.dp));Heading("VicDownload Mobile");Label("Versão 0.2.0 · Alpha")}
+                        Label("Aplicativo para baixar vídeos e áudios do YouTube, TikTok e Instagram.")
                         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf("YouTube","TikTok","Instagram").forEach{Chip(it)}}
                         Panel{Label("Tecnologias",Ink,15,true);Label("Android: Kotlin + Jetpack Compose");Label("Motor experimental: Python + yt-dlp")}
                         Label("CRÉDITOS",Accent,12);Label("Desenvolvido por Victor · VicDownload")
@@ -211,12 +230,12 @@ class MainActivity:ComponentActivity(){
             Column(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                 if(m.tab==0)when(m.status){
                     "download"->Action("Cancelar download",Modifier.fillMaxWidth(),enabled=m.message.isBlank()){m.cancel()}
-                    "done"->{Action("Abrir arquivo",Modifier.fillMaxWidth(),primary=true){m.saved?.let{open(it.uri,"video/mp4")}};Action("Novo download",Modifier.fillMaxWidth()){m.edit("")}}
+                    "done"->{Action("Abrir arquivo",Modifier.fillMaxWidth(),primary=true){m.saved?.let{open(it.uri,if(it.format=="MP3")"audio/mpeg" else "video/mp4")}};Action("Novo download",Modifier.fillMaxWidth()){m.edit("")}}
                     "cancelled"->Action("Voltar",Modifier.fillMaxWidth(),primary=true){m.edit(m.url)}
                     "preview"->{}
                     else->if(m.preview!=null){
-                        Action("Download"+(m.selected?.size?.takeIf{it>0}?.let{" · ~"+(it/1048576)+" MB"}?:""),Modifier.fillMaxWidth(),primary=true,enabled=m.selected!=null){m.start()}
-                        if(m.selected==null)Action("Analisar novamente",Modifier.fillMaxWidth()){m.inspect()} else Action("Cancelar",Modifier.fillMaxWidth()){m.edit("")}
+                        Action(if(m.mode=="MP3")"Baixar áudio" else "Download"+(m.selected?.size?.takeIf{it>0}?.let{" · ~"+(it/1048576)+" MB"}?:""),Modifier.fillMaxWidth(),primary=true,enabled=m.canDownload){startDownload()}
+                        if(!m.canDownload)Action("Analisar novamente",Modifier.fillMaxWidth()){m.inspect()} else Action("Cancelar",Modifier.fillMaxWidth()){m.edit("")}
                     }else Action("Analisar link",Modifier.fillMaxWidth(),primary=true,enabled=m.url.isNotBlank()){m.inspect()}
                 }
                 if(m.tab==1&&m.history.isNotEmpty())Action("Limpar histórico",Modifier.fillMaxWidth()){clear=true}
@@ -228,7 +247,9 @@ class MainActivity:ComponentActivity(){
         Column(Modifier.fillMaxWidth().padding(20.dp).navigationBarsPadding().heightIn(max=520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             when(sheet){
                 "import"->{Heading("Importar link");Label("No YouTube, TikTok ou Instagram, toque em Compartilhar e escolha VicDownload. Também é possível colar um link aqui.")}
-                "mp3"->{Heading("MP3");Label("A conversão de áudio depende da integração do FFmpeg no Android. Não está disponível nesta versão.")}
+                "audio","default-audio"->{Heading("Qualidade do áudio");listOf(128,192,320).forEach{n->Action(n.toString()+" kbps",Modifier.fillMaxWidth(),primary=m.bitrate==n){if(sheet=="default-audio")m.defaultBitrate(n) else m.selectBitrate(n);sheet=""}}}
+                "default-format"->{Heading("Formato padrão");listOf("MP4","MP3").forEach{value->Action(value,Modifier.fillMaxWidth(),primary=m.mode==value){m.defaultMode(value);sheet=""}}}
+                "folder"->{Heading("Salvar em");Label(m.destination);Action("Escolher pasta",Modifier.fillMaxWidth(),enabled=!m.busy){sheet="";folderPicker.launch(null)};Action("Usar pasta padrão",Modifier.fillMaxWidth(),enabled=!m.busy){m.chooseFolder("");sheet=""}}
                 "quality-current"->{Heading("Qualidade do vídeo");Label("Resoluções disponíveis no conteúdo.");m.preview?.formats?.map{it.height}?.distinct()?.forEach{q->Action(if(q>0)q.toString()+"p" else "Original",Modifier.fillMaxWidth(),primary=m.selected?.height==q){m.chooseQuality(q);sheet=""}}}
                 "fps"->{Heading("Quadros por segundo");Label("Disponível conforme a resolução selecionada.");val fs=m.preview?.formats.orEmpty().filter{it.height==m.selected?.height};listOf(0,30,60).forEach{n->Action(if(n==0)"Automático" else n.toString()+" FPS",Modifier.fillMaxWidth(),primary=m.fpsChoice==n,enabled=fs.any{m.fpsMatches(it,n)}){m.chooseFps(n);sheet=""}}}
                 "quality"->{Heading("Qualidade padrão");listOf(2160,1440,1080,720,480,360).forEach{q->Action(q.toString()+"p",Modifier.fillMaxWidth(),primary=m.quality==q){m.setDefault(q);sheet=""}}}

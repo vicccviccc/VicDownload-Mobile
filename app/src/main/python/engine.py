@@ -77,6 +77,13 @@ def choices(info):
     seen=set()
     return [x for x in result if not ((x["height"],x["fps"]) in seen or seen.add((x["height"],x["fps"])))]
 
+def audio_choices(info):
+    formats=info.get("formats") or [info]
+    candidates=[f for f in formats if eligible(f) and f.get("acodec") not in (None,"none")
+                and f.get("ext") in ("m4a","mp4","webm","opus","mp3","ogg","aac")]
+    candidates.sort(key=lambda f:(f.get("vcodec")=="none",f.get("abr") or f.get("tbr") or 0),reverse=True)
+    return [{"id":str(f["format_id"]),"size":size(f)} for f in candidates[:1]]
+
 def preview(url):
     opts=options()
     opts["ignore_no_formats_error"]=True
@@ -87,7 +94,7 @@ def preview(url):
     thumb=info.get("thumbnail") or ""
     return json.dumps({"title":info.get("title") or "Vídeo","author":info.get("uploader") or info.get("channel") or "",
                        "duration":int(info.get("duration") or 0),"thumbnail":thumb if thumb.startswith("https://") else "",
-                       "formats":choices(info)})
+                       "formats":choices(info),"audio":audio_choices(info)})
 
 def download(url,format_id,audio_id,folder,listener):
     root=pathlib.Path(folder).resolve()
@@ -124,3 +131,30 @@ def download(url,format_id,audio_id,folder,listener):
     if listener.cancelled():
         raise DownloadCancelled("Cancelado")
     return json.dumps(parts)
+
+
+def download_audio(url,format_id,folder,listener):
+    root=pathlib.Path(folder).resolve()
+    root.mkdir(parents=True,exist_ok=True)
+    listener.stage("Baixando áudio")
+    def hook(d):
+        if listener.cancelled():
+            raise DownloadCancelled("Cancelado")
+        listener.progress(int(d.get("downloaded_bytes") or 0),int(d.get("total_bytes") or d.get("total_bytes_estimate") or 0),
+                          float(d.get("speed") or 0),int(d.get("eta") or 0))
+    def pick(ctx):
+        for f in ctx.get("formats",[]) or [ctx]:
+            if str(f.get("format_id"))==format_id and eligible(f) and f.get("acodec") not in (None,"none"):
+                yield f
+                return
+        raise ValueError("Áudio não está mais disponível. Analise novamente.")
+    opts=options()
+    opts.update({"format":pick,"outtmpl":str(root/"source.%(ext)s"),"progress_hooks":[hook],"overwrites":True})
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        ydl.extract_info(validate(url),download=True)
+    files=[p for p in root.glob("source.*") if p.suffix in (".mp4",".m4a",".webm",".opus",".mp3",".ogg",".aac") and p.stat().st_size>0]
+    if len(files)!=1:
+        raise ValueError("Áudio incompleto.")
+    if listener.cancelled():
+        raise DownloadCancelled("Cancelado")
+    return str(files[0])
