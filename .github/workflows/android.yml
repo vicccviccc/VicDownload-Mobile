@@ -1,0 +1,67 @@
+name: APK Android (alpha)
+on:
+  push:
+    branches: [android-inicial, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - name: Verificar Android SDK
+        run: sdkmanager --version
+      - name: Compilar QuickJS para Android
+        run: |
+          sdkmanager "ndk;27.2.12479018"
+          bash scripts/build-quickjs.sh
+      - name: Compilar FFmpeg e LAME para Android
+        run: bash scripts/build-ffmpeg.sh
+      - name: Testar motor Python
+        run: |
+          python -m pip install yt-dlp==2026.11.23 yt-dlp-ejs==0.8.0
+          python -m unittest discover -s tests -v
+      - name: Testar e compilar
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - name: Gerar checksum
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/VicDownload-Mobile-0.2.0-alpha-arm64.apk
+          cd dist
+          sha256sum VicDownload-Mobile-0.2.0-alpha-arm64.apk > SHA256SUMS.txt
+          cp ../THIRD_PARTY_NOTICES.md ../LICENSE .
+      - name: Inventário de dependências e arquivos do APK
+        run: |
+          gradle --no-daemon :app:dependencies --configuration debugRuntimeClasspath > dist/dependencies.txt
+          unzip -l dist/VicDownload-Mobile-0.2.0-alpha-arm64.apk > dist/apk-inventory.txt
+          cp -r app/src/main/assets/licenses dist/licenses
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VicDownload-Mobile-alpha-arm64
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VicDownload-Mobile-0.2.0-corresponding-sources
+          path: |
+            build/third-party-sources/
+            scripts/build-ffmpeg.sh
+          if-no-files-found: error
