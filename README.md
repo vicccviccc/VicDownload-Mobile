@@ -2,11 +2,34 @@
 <h1 align="center">VicDownload Mobile</h1>
 <p align="center">Downloader Android para YouTube, TikTok e Instagram.</p>
 
-## 0.2.0 Alpha
-Android 10+ ARM64. Kotlin + Jetpack Compose, Chaquopy, yt-dlp, QuickJS e FFmpeg/LAME. MP4 (com união nativa de faixas quando necessário), MP3 em 128/192/320 kbps, prévia, histórico com pesquisa, compartilhamento de links, pasta padrão ou selecionada pelo Android, serviço em primeiro plano com notificações. A qualidade depende do original. O download pode continuar com a tela apagada, mas não após encerramento forçado ou reinicialização; Android 15 impõe limites ao serviço. A verificação de atualização consulta a versão oficial do yt-dlp; atualização por APK oficial, sem execução dinâmica de código baixado.
+<p align="center">
+  <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84">
+  <img alt="ARM64" src="https://img.shields.io/badge/ABI-arm64--v8a-7C5CFC">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-0.2.1--alpha-7C5CFC">
+</p>
 
-## Compilar
-JDK 17, Android SDK 35, Gradle 8.9, Python 3.11 e NDK 27.2.12479018. Use scripts/build-quickjs.sh e scripts/build-ffmpeg.sh antes de gradle :app:assembleDebug ou execute GitHub Actions. APK de debug para teste; não distribuir como release estável antes de validar em aparelho real e revisar as licenças.
+## Funcionalidades
+- Prévia com título, autor e miniatura.
+- MP4 com seleção de resolução e FPS disponíveis no original.
+- MP3 em 128, 192 ou 320 kbps.
+- Download em segundo plano, progresso, notificações e cancelamento.
+- Pasta de destino pelo seletor do Android e histórico local com pesquisa.
+- Importação de links pelo menu Compartilhar.
+- Consulta manual de atualização do motor.
+
+## Instalação
+Requer Android 10 ou superior e processador ARM64. A primeira distribuição assinada está em preparação. Consulte [Releases](https://github.com/vicccviccc/VicDownload-Mobile/releases) quando publicada. Não instale APKs de procedência desconhecida nem desative o Play Protect. As versões Alpha de teste têm assinatura de depuração; migrar para a primeira assinatura oficial poderá exigir desinstalar a versão de teste (o histórico local será perdido).
+
+## Privacidade
+Sem login, anúncios, telemetria própria ou servidor intermediário. Os links são processados localmente; o aplicativo acessa as plataformas, CDNs e miniaturas necessárias para obter o conteúdo e, se solicitado, consulta a API pública do GitHub para verificar o motor. Histórico, preferências e acesso à pasta escolhida ficam no dispositivo. Consulte [PRIVACY.md](PRIVACY.md).
+
+## Limitações
+A disponibilidade depende das plataformas e do conteúdo original. O download não continua após encerramento forçado ou reinicialização do aparelho. Android 15 impõe limites ao serviço em segundo plano. Baixe apenas conteúdos próprios, autorizados ou de uso permitido.
+
+## Desenvolvimento
+Kotlin, Jetpack Compose, Python via Chaquopy, yt-dlp, QuickJS-NG, FFmpeg e LAME. Requisitos: JDK 17, Android SDK 35, Gradle 8.9, Python 3.11 e NDK 27.2.12479018. Execute o workflow Android para compilar e testar, gerar inventários, APK sem assinatura e fontes de terceiros. Consulte [RELEASE.md](RELEASE.md).
+
+Versão desktop: [VicDownload](https://github.com/vicccviccc/VDownload).
 
 ## Licenças
-Código próprio MIT. Consulte THIRD_PARTY_NOTICES.md. Baixe somente conteúdo autorizado.
+Código próprio sob MIT. Bibliotecas de terceiros mantêm suas próprias licenças, incluindo LGPL para FFmpeg e LAME. Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). A revisão das dependências nativas e transitivas é requisito para publicação.

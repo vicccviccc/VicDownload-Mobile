@@ -11,8 +11,8 @@ android {
         applicationId = "com.vicdownload.mobile"
         minSdk = 29
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.2.0-alpha"
+        versionCode = 5
+        versionName = "0.2.1-alpha"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
     packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += setOf("**/libvicqjs.so","**/libvicffmpeg.so") } }
@@ -38,4 +38,20 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("io.coil-kt:coil-svg:2.7.0")
     testImplementation("junit:junit:4.13.2")
+}
+
+
+// Enumerate actual release dependencies for license review, not unrelated Gradle caches.
+tasks.register("writeRuntimeArtifacts") {
+    val out = layout.buildDirectory.file("reports/runtime-artifacts.tsv")
+    outputs.file(out)
+    outputs.upToDateWhen { false }
+    doLast {
+        val file = out.get().asFile
+        file.parentFile.mkdirs()
+        val artifacts = configurations.getByName("releaseRuntimeClasspath").resolvedConfiguration.resolvedArtifacts
+        file.writeText(artifacts.sortedBy { it.moduleVersion.id.toString() }.joinToString("\n") {
+            it.moduleVersion.id.toString() + "\t" + it.file.absolutePath
+        } + "\n")
+    }
 }

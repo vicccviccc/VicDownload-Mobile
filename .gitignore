@@ -33,3 +33,12 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Signing secrets and generated native binaries
+*.p12
+*.pfx
+key.properties
+keystore.properties
+app/src/main/jniLibs/arm64-v8a/libvic*.so
+app/src/main/assets/licenses/maven/
+app/src/main/assets/licenses/Maven-inventory.txt
