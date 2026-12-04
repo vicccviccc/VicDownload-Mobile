@@ -227,7 +227,7 @@ class MainActivity:ComponentActivity(){
                         Panel{Label("yt-dlp · 2026.11.23",Ink);Label("QuickJS · FFmpeg · LAME");Action("Verificar atualização",Modifier.fillMaxWidth(),enabled=!m.checkingEngine){m.checkEngine()};if(m.engineCheck.isNotBlank())Label(m.engineCheck);Action("Versões do aplicativo",Modifier.fillMaxWidth()){open("https://github.com/vicccviccc/VicDownload-Mobile/releases")}}
                     }
                     3->{
-                        Panel(color=Soft){Image(painterResource(R.drawable.ic_vicdownload),null,Modifier.size(64.dp));Heading("VicDownload Mobile");Label("Versão 0.2.1 · Alpha")}
+                        Panel(color=Soft){Image(painterResource(R.drawable.ic_vicdownload),null,Modifier.size(64.dp));Heading("VicDownload Mobile");Label("Versão 1.0.0")}
                         Label("Aplicativo para baixar vídeos e áudios do YouTube, TikTok e Instagram.")
                         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf("YouTube","TikTok","Instagram").forEach{Chip(it)}}
                         Panel{Label("Tecnologias",Ink,15,true);Label("Android: Kotlin + Jetpack Compose");Label("Motor experimental: Python + yt-dlp")}

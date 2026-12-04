@@ -1,7 +1,7 @@
-name: APK Android (alpha)
+name: APK Android
 on:
   push:
-    branches: [android-inicial, preparar-release, main]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -48,35 +48,35 @@ jobs:
       - name: Gerar checksum
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/VicDownload-Mobile-0.2.1-alpha-arm64.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/VicDownload-Mobile-1.0.0-arm64.apk
           cd dist
-          sha256sum VicDownload-Mobile-0.2.1-alpha-arm64.apk > SHA256SUMS.txt
+          sha256sum VicDownload-Mobile-1.0.0-arm64.apk > SHA256SUMS.txt
           cp ../THIRD_PARTY_NOTICES.md ../LICENSE .
       - name: Inventário de dependências e arquivos do APK
         run: |
           gradle --no-daemon :app:dependencies --configuration debugRuntimeClasspath > dist/dependencies.txt
-          unzip -l dist/VicDownload-Mobile-0.2.1-alpha-arm64.apk > dist/apk-inventory.txt
+          unzip -l dist/VicDownload-Mobile-1.0.0-arm64.apk > dist/apk-inventory.txt
           cp -r app/src/main/assets/licenses dist/licenses
-          python scripts/audit-apk.py dist/VicDownload-Mobile-0.2.1-alpha-arm64.apk > dist/native-and-python-inventory.txt
+          python scripts/audit-apk.py dist/VicDownload-Mobile-1.0.0-arm64.apk > dist/native-and-python-inventory.txt
           mkdir -p unsigned
-          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned/VicDownload-Mobile-0.2.1-alpha-arm64-unsigned.apk
-          python scripts/audit-apk.py unsigned/VicDownload-Mobile-0.2.1-alpha-arm64-unsigned.apk > unsigned/native-and-python-inventory.txt
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned/VicDownload-Mobile-1.0.0-arm64-unsigned.apk
+          python scripts/audit-apk.py unsigned/VicDownload-Mobile-1.0.0-arm64-unsigned.apk > unsigned/native-and-python-inventory.txt
           cp -r dist/licenses dist/THIRD_PARTY_NOTICES.md dist/LICENSE unsigned/
           cp scripts/assinar-apk.ps1 RELEASE.md PRIVACY.md SECURITY.md unsigned/
           cd unsigned && sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: VicDownload-Mobile-alpha-arm64
+          name: VicDownload-Mobile-1.0.0-arm64
           path: dist/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: VicDownload-Mobile-0.2.1-release-unsigned
+          name: VicDownload-Mobile-1.0.0-release-unsigned
           path: unsigned/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: VicDownload-Mobile-0.2.1-corresponding-sources
+          name: VicDownload-Mobile-1.0.0-corresponding-sources
           path: |
             build/third-party-sources/
             scripts/build-ffmpeg.sh

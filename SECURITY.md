@@ -8,6 +8,9 @@ APK de teste ARM64, SHA-256 39c45c1cf3af164caa0d660bc4cb7e958aab65666f5747148fb9
 ## Candidata 0.2.1
 Atualização do Chaquopy para 17.2.0 (CPython 3.11.17 segundo o changelog), e FFmpeg n8.1.4. Confirmar versões reais no inventário da nova compilação, inclusive OpenSSL e demais bibliotecas, e avaliar avisos aplicáveis. Conferir dependências Maven/Python/nativas e testar a candidata no dispositivo. Esta é uma revisão preliminar, não um laudo independente nem garantia de ausência de vulnerabilidades ou malware. O APK de distribuição deve ser não depurável, assinado com chave privada mantida pelo proprietário e ter hash publicado.
 
+## Versão 1.0.0
+A correção visual não altera o motor nem as dependências. O proprietário optou por adiar a chave de produção; o APK de distribuição continuará temporariamente depurável e assinado para testes. Isso não equivale a uma assinatura de produção e não garante continuidade entre certificados de builds. A recomendação de usar APK não depurável com chave privada exclusiva permanece. A revisão integral de dependências e licenças continua pendente.
+
 Referências oficiais:
 - https://chaquo.com/chaquopy/doc/current/changelog.html
 - https://github.com/yt-dlp/yt-dlp/security/advisories

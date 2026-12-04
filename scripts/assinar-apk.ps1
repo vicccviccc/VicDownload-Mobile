@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$Apk,
     [string]$Keystore = (Join-Path $HOME "VicDownload-signing.p12"),
-    [string]$Output = (Join-Path (Get-Location) "VicDownload-Mobile-0.2.1-alpha-arm64.apk")
+    [string]$Output = (Join-Path (Get-Location) "VicDownload-Mobile-1.0.0-arm64.apk")
 )
 $ErrorActionPreference = "Stop"
 $Apk = (Resolve-Path -LiteralPath $Apk).Path
