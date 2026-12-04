@@ -12,6 +12,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +31,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -111,11 +116,20 @@ class MainActivity:ComponentActivity(){
             Text(titles[m.tab],Modifier.weight(1f),fontSize=18.sp,fontWeight=FontWeight.SemiBold,color=Ink)
             if(m.tab==0)Chip("MOBILE") else Glyph(icons[m.tab],20,Accent)
         }},
-        bottomBar={Row(Modifier.fillMaxWidth().background(Color(0xFF101116)).navigationBarsPadding().padding(vertical=8.dp),horizontalArrangement=Arrangement.SpaceEvenly){
-            names.forEachIndexed{i,name->Column(Modifier.weight(1f).heightIn(min=56.dp).clickable{m.tab=i},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)){
-                Box(Modifier.size(54.dp,28.dp).clip(RoundedCornerShape(20.dp)).background(if(m.tab==i)Soft else Color.Transparent),contentAlignment=Alignment.Center){Glyph(icons[i],18,if(m.tab==i)Accent else Muted)}
-                Label(name,if(m.tab==i)Accent else Muted,11)
-            }}
+        bottomBar={Row(Modifier.fillMaxWidth().background(Color(0xFF101116)).navigationBarsPadding().padding(vertical=8.dp).selectableGroup(),horizontalArrangement=Arrangement.SpaceEvenly){
+            names.forEachIndexed{i,name->
+                val interactions=remember{MutableInteractionSource()}
+                val selected=m.tab==i
+                Column(Modifier.weight(1f).heightIn(min=56.dp).selectable(
+                    selected=selected,interactionSource=interactions,indication=null,role=Role.Tab,onClick={m.tab=i}
+                ),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)){
+                    Box(Modifier.size(54.dp,28.dp).clip(RoundedCornerShape(20.dp))
+                        .background(if(selected)Soft else Color.Transparent)
+                        .indication(interactions,ripple(bounded=false,radius=32.dp,color=Accent)),
+                        contentAlignment=Alignment.Center){Glyph(icons[i],18,if(selected)Accent else Muted)}
+                    Label(name,if(selected)Accent else Muted,11)
+                }
+            }
         }}
     ){padding->
         Column(Modifier.fillMaxSize().padding(padding).imePadding().padding(horizontal=20.dp)){
